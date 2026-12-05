@@ -97,6 +97,9 @@ struct LaneStrip: View {
             if fastLanesMissing {
                 note("Die schnellen Adern arbeiten nicht. Das Kabel kann nur USB 2, oder eine Ader ist defekt.", .orange)
             }
+            if fastActive && port.devices.isEmpty {
+                note("Die schnelle Verbindung steht, aber das Gerät meldet sich nicht. Es hängt wohl. Einmal abziehen und neu stecken.", .orange)
+            }
             if let oc = lanes.overcurrent, oc > 0 {
                 note("Überstrom erkannt: \(oc)-mal seit dem Start. Kabel oder Gerät prüfen.", .red)
             }

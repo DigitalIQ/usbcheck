@@ -54,7 +54,7 @@ final class AppModel {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
-    // MARK: Geräte-Maxima, die Manuel selbst setzt
+    // MARK: Geräte-Maxima, die man selbst festlegt
 
     @ObservationIgnored private lazy var overrides: [String: Int64] =
         (defaults.dictionary(forKey: "deviceMax") as? [String: NSNumber])?.mapValues(\.int64Value) ?? [:]

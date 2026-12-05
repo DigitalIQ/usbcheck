@@ -86,6 +86,7 @@ struct PortCard: View {
     @Environment(AppModel.self) private var model
     let port: PortInfo
     @State private var showDetails = false
+    @State private var detailsHover = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -131,12 +132,36 @@ struct PortCard: View {
             }
 
             if port.connected && !port.isMagSafe {
-                DisclosureGroup(isExpanded: $showDetails) {
-                    details
-                        .padding(.top, 8)
-                } label: {
-                    Text("Details zu Kabel und Gerät")
-                        .font(.callout.weight(.medium))
+                VStack(alignment: .leading, spacing: 0) {
+                    Button {
+                        withAnimation(.snappy) { showDetails.toggle() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .rotationEffect(.degrees(showDetails ? 90 : 0))
+                                .foregroundStyle(.secondary)
+                            Text("Details zu Kabel und Gerät")
+                                .font(.body.weight(.semibold))
+                            Spacer()
+                        }
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 10)
+                        .contentShape(Rectangle())
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Color.primary.opacity(detailsHover ? 0.07 : 0.035))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { detailsHover = $0 }
+                    .accessibilityLabel(showDetails ? "Details ausblenden" : "Details zu Kabel und Gerät zeigen")
+                    if showDetails {
+                        details
+                            .padding(.top, 12)
+                            .padding(.horizontal, 4)
+                            .transition(.opacity)
+                    }
                 }
             }
         }
