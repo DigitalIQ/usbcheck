@@ -1,0 +1,176 @@
+import AppKit
+import Foundation
+import IOKit
+import Observation
+import ServiceManagement
+import UserNotifications
+import WidgetKit
+
+@MainActor
+@Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    var snapshot: Snapshot = .empty
+    var events: [PlugEvent] = []
+    var windowRequest = 0
+    var launchAtLogin = SMAppService.mainApp.status == .enabled
+    let bench = BenchModel()
+
+    private var watcher: HardwareWatcher?
+    private var timer: Timer?
+    private var pending: Task<Void, Never>?
+    private let defaults = UserDefaults(suiteName: appGroupID) ?? .standard
+
+    private init() {
+        if let data = defaults.data(forKey: "events"), let e = try? JSONDecoder().decode([PlugEvent].self, from: data) {
+            events = e
+        }
+        refresh(initial: true)
+        watcher = HardwareWatcher { [weak self] in
+            Task { @MainActor in self?.scheduleRefresh() }
+        }
+        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+            Task { @MainActor in AppModel.shared.refresh() }
+        }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
+    // MARK: Geräte-Maxima, die Manuel selbst setzt
+
+    var overrides: [String: Int64] {
+        (defaults.dictionary(forKey: "deviceMax") as? [String: NSNumber])?.mapValues(\.int64Value) ?? [:]
+    }
+
+    func setOverride(_ key: String, bps: Int64?) {
+        var o = (defaults.dictionary(forKey: "deviceMax") as? [String: NSNumber]) ?? [:]
+        o[key] = bps.map { NSNumber(value: $0) }
+        defaults.set(o, forKey: "deviceMax")
+        refresh()
+    }
+
+    // MARK: Aktualisieren
+
+    func scheduleRefresh() {
+        pending?.cancel()
+        pending = Task {
+            // Kurz warten: Kabel und Gerät melden sich nacheinander.
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            refresh()
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            refresh()
+        }
+    }
+
+    func refresh(initial: Bool = false) {
+        let new = Scanner.scan(overrides: overrides)
+        let old = snapshot
+        if !initial { diff(old: old, new: new) }
+        let changed = !new.sameContent(as: old)
+        snapshot = new
+        if changed || initial {
+            SnapshotStore.write(new)
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        bench.reloadVolumes()
+    }
+
+    private func diff(old: Snapshot, new: Snapshot) {
+        for p in new.ports {
+            let before = old.ports.first { $0.id == p.id }
+            let deviceNames = p.devices.map(\.name)
+            if before?.connected == true && !p.connected {
+                log(PlugEvent(date: .now, port: p.title, text: "Getrennt", rating: .idle))
+            } else if before?.connected != true && p.connected {
+                log(PlugEvent(date: .now, port: p.title, text: describe(p), rating: p.rating))
+                notifyIfBad(p)
+            } else if let before, before.rating != p.rating || before.devices.map(\.name) != deviceNames || before.cable != p.cable {
+                log(PlugEvent(date: .now, port: p.title, text: describe(p), rating: p.rating))
+                if before.rating != .bad { notifyIfBad(p) }
+            }
+        }
+    }
+
+    private func describe(_ p: PortInfo) -> String {
+        if let d = p.mainDevice { return "\(d.name): \(p.headline)" }
+        return p.headline
+    }
+
+    private func log(_ e: PlugEvent) {
+        events.insert(e, at: 0)
+        if events.count > 60 { events.removeLast(events.count - 60) }
+        if let data = try? JSONEncoder().encode(events) { defaults.set(data, forKey: "events") }
+    }
+
+    func clearEvents() {
+        events = []
+        defaults.removeObject(forKey: "events")
+    }
+
+    private func notifyIfBad(_ p: PortInfo) {
+        guard p.rating == .bad else { return }
+        let c = UNMutableNotificationContent()
+        c.title = "\(p.title): Kabel zu schlecht"
+        c.body = [p.headline, p.reasons.first].compactMap { $0 }.joined(separator: ". ")
+        c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
+    }
+
+    // MARK: Anmeldeobjekt
+
+    func setLaunchAtLogin(_ on: Bool) {
+        do {
+            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+        } catch {
+            NSLog("USBCheck Anmeldeobjekt: \(error)")
+        }
+        launchAtLogin = SMAppService.mainApp.status == .enabled
+    }
+}
+
+/// Meldet sich, sobald USB-Geräte, Transporte oder Kabel auftauchen oder verschwinden.
+final class HardwareWatcher {
+    private let port: IONotificationPortRef
+    private var iterators: [io_iterator_t] = []
+    private let onChange: () -> Void
+
+    init(onChange: @escaping () -> Void) {
+        self.onChange = onChange
+        port = IONotificationPortCreate(kIOMainPortDefault)
+        IONotificationPortSetDispatchQueue(port, .main)
+        let classes = ["IOUSBHostDevice", "IOPortTransportStateUSB2", "IOPortTransportStateUSB3",
+                       "IOPortTransportStateCIO", "IOPortTransportStateDisplayPort",
+                       "IOPortTransportComponentCCUSBPDSOPp", "IOPortTransportComponentCCUSBPDSOP"]
+        let refcon = Unmanaged.passUnretained(self).toOpaque()
+        let callback: IOServiceMatchingCallback = { refcon, iterator in
+            while true {
+                let o = IOIteratorNext(iterator)
+                if o == 0 { break }
+                IOObjectRelease(o)
+            }
+            guard let refcon else { return }
+            Unmanaged<HardwareWatcher>.fromOpaque(refcon).takeUnretainedValue().onChange()
+        }
+        for cls in classes {
+            for type in [kIOFirstMatchNotification, kIOTerminatedNotification] {
+                var it: io_iterator_t = 0
+                let match = IOServiceMatching(cls)
+                if IOServiceAddMatchingNotification(port, type, match, callback, refcon, &it) == KERN_SUCCESS {
+                    while true {
+                        let o = IOIteratorNext(it)
+                        if o == 0 { break }
+                        IOObjectRelease(o)
+                    }
+                    iterators.append(it)
+                }
+            }
+        }
+    }
+
+    deinit {
+        iterators.forEach { IOObjectRelease($0) }
+        IONotificationPortDestroy(port)
+    }
+}

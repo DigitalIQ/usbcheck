@@ -1,0 +1,500 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0834FA982D1217636770C842 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCE5538FAE4D4B1707E9CA0 /* Model.swift */; };
+		0A683BF1D4D26C0171378B96 /* USBCheckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6D766190E20D4A1C9C97E0F /* USBCheckApp.swift */; };
+		1C25DF1659EA088E0E763F69 /* Model.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DCE5538FAE4D4B1707E9CA0 /* Model.swift */; };
+		48AB15DB29E95BF11A26E3CF /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 909988470EC6DB4A01795267 /* Scanner.swift */; };
+		4DE685D89F151BC546FBA6A2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289C9145881A6F3E37E3BEF8 /* Theme.swift */; };
+		50C41D7641A954D6ED92EDE9 /* USBCheckWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7B47EE8DA48579A99B1D983 /* USBCheckWidget.swift */; };
+		61B539EA6F6D738107C31466 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 638B0201346E0F448974247D /* MenuView.swift */; };
+		68EDBA43D029F7CC5B05B57C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3509EFA3965B00F7DBB27D64 /* Assets.xcassets */; };
+		7ECEF95DD0D897E44F68F431 /* Benchmark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D75419A66FAED8D8907DE47 /* Benchmark.swift */; };
+		A63907F63543011FF32F711E /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9243167DE77AF9E8C6B7091 /* AppModel.swift */; };
+		CF005061C02EFAFE818D0C5C /* Analyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19F8D5BE4631F68BEF016332 /* Analyzer.swift */; };
+		D45617FF5F1C7ED164D69E14 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289C9145881A6F3E37E3BEF8 /* Theme.swift */; };
+		EE5550DBF812C03AFB94AF17 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CDA60407452ACC8FF10776 /* MainView.swift */; };
+		FCF601830457D7303249D94B /* USBCheckWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6618FBC8FEA8D987790615BC /* USBCheckWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		14912A397FB9D6710066F034 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 627EC32CD9020DAF36D19BC2 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 47AAC9BD09A5A6E27CA7561D;
+			remoteInfo = USBCheckWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		CA6E670C6BD520BD1D6E001B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FCF601830457D7303249D94B /* USBCheckWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		19F8D5BE4631F68BEF016332 /* Analyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analyzer.swift; sourceTree = "<group>"; };
+		1D75419A66FAED8D8907DE47 /* Benchmark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Benchmark.swift; sourceTree = "<group>"; };
+		289C9145881A6F3E37E3BEF8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3509EFA3965B00F7DBB27D64 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		44565FBE302C7B4E3129BCDA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5DCE5538FAE4D4B1707E9CA0 /* Model.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Model.swift; sourceTree = "<group>"; };
+		638B0201346E0F448974247D /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
+		6618FBC8FEA8D987790615BC /* USBCheckWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = USBCheckWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		70FE6B99042E3F3A413B0A93 /* USBCheck.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = USBCheck.entitlements; sourceTree = "<group>"; };
+		73CDA60407452ACC8FF10776 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
+		7ADD0C98CF259EFC311C517A /* USBCheckWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = USBCheckWidget.entitlements; sourceTree = "<group>"; };
+		909988470EC6DB4A01795267 /* Scanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		D1DF13C53B4AE29F1B8CEAAE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		E7B47EE8DA48579A99B1D983 /* USBCheckWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USBCheckWidget.swift; sourceTree = "<group>"; };
+		E9243167DE77AF9E8C6B7091 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		F1936E1E915099619A61D740 /* USBCheck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = USBCheck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F6D766190E20D4A1C9C97E0F /* USBCheckApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = USBCheckApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		025B1423D44C3010DFC8FAC6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				3509EFA3965B00F7DBB27D64 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		0BE67B1ACEB1B187CBFDA479 = {
+			isa = PBXGroup;
+			children = (
+				B0BE3E6487F9E425C961750E /* App */,
+				025B1423D44C3010DFC8FAC6 /* Resources */,
+				3542D20441FA70CD2A81E5E9 /* Shared */,
+				918BCF2E5A4B40F7E52D97FA /* Widget */,
+				B9A2A910098FA81472064D67 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3542D20441FA70CD2A81E5E9 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5DCE5538FAE4D4B1707E9CA0 /* Model.swift */,
+				289C9145881A6F3E37E3BEF8 /* Theme.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		918BCF2E5A4B40F7E52D97FA /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				D1DF13C53B4AE29F1B8CEAAE /* Info.plist */,
+				7ADD0C98CF259EFC311C517A /* USBCheckWidget.entitlements */,
+				E7B47EE8DA48579A99B1D983 /* USBCheckWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		B0BE3E6487F9E425C961750E /* App */ = {
+			isa = PBXGroup;
+			children = (
+				19F8D5BE4631F68BEF016332 /* Analyzer.swift */,
+				E9243167DE77AF9E8C6B7091 /* AppModel.swift */,
+				1D75419A66FAED8D8907DE47 /* Benchmark.swift */,
+				44565FBE302C7B4E3129BCDA /* Info.plist */,
+				73CDA60407452ACC8FF10776 /* MainView.swift */,
+				638B0201346E0F448974247D /* MenuView.swift */,
+				909988470EC6DB4A01795267 /* Scanner.swift */,
+				70FE6B99042E3F3A413B0A93 /* USBCheck.entitlements */,
+				F6D766190E20D4A1C9C97E0F /* USBCheckApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B9A2A910098FA81472064D67 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F1936E1E915099619A61D740 /* USBCheck.app */,
+				6618FBC8FEA8D987790615BC /* USBCheckWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		23CF8EF6C159778A0CE111E1 /* USBCheck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DCA007A6029E27079BF0EC81 /* Build configuration list for PBXNativeTarget "USBCheck" */;
+			buildPhases = (
+				223DE96F72E2B3B3E31E8D98 /* Sources */,
+				D7F2D6D0E450D4AC87B65783 /* Resources */,
+				CA6E670C6BD520BD1D6E001B /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				58B4AF3ED179D1BE43630CA3 /* PBXTargetDependency */,
+			);
+			name = USBCheck;
+			packageProductDependencies = (
+			);
+			productName = USBCheck;
+			productReference = F1936E1E915099619A61D740 /* USBCheck.app */;
+			productType = "com.apple.product-type.application";
+		};
+		47AAC9BD09A5A6E27CA7561D /* USBCheckWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4248CE37C57D12AA9400D01 /* Build configuration list for PBXNativeTarget "USBCheckWidget" */;
+			buildPhases = (
+				9324BD2C1E5306E67A4D4621 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = USBCheckWidget;
+			packageProductDependencies = (
+			);
+			productName = USBCheckWidget;
+			productReference = 6618FBC8FEA8D987790615BC /* USBCheckWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		627EC32CD9020DAF36D19BC2 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					23CF8EF6C159778A0CE111E1 = {
+						DevelopmentTeam = JHQMRMNX4Q;
+						ProvisioningStyle = Manual;
+					};
+					47AAC9BD09A5A6E27CA7561D = {
+						DevelopmentTeam = JHQMRMNX4Q;
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 08B928A63ED49C6FAB30E8D9 /* Build configuration list for PBXProject "USBCheck" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0BE67B1ACEB1B187CBFDA479;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B9A2A910098FA81472064D67 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				23CF8EF6C159778A0CE111E1 /* USBCheck */,
+				47AAC9BD09A5A6E27CA7561D /* USBCheckWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D7F2D6D0E450D4AC87B65783 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				68EDBA43D029F7CC5B05B57C /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		223DE96F72E2B3B3E31E8D98 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CF005061C02EFAFE818D0C5C /* Analyzer.swift in Sources */,
+				A63907F63543011FF32F711E /* AppModel.swift in Sources */,
+				7ECEF95DD0D897E44F68F431 /* Benchmark.swift in Sources */,
+				EE5550DBF812C03AFB94AF17 /* MainView.swift in Sources */,
+				61B539EA6F6D738107C31466 /* MenuView.swift in Sources */,
+				0834FA982D1217636770C842 /* Model.swift in Sources */,
+				48AB15DB29E95BF11A26E3CF /* Scanner.swift in Sources */,
+				D45617FF5F1C7ED164D69E14 /* Theme.swift in Sources */,
+				0A683BF1D4D26C0171378B96 /* USBCheckApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9324BD2C1E5306E67A4D4621 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1C25DF1659EA088E0E763F69 /* Model.swift in Sources */,
+				4DE685D89F151BC546FBA6A2 /* Theme.swift in Sources */,
+				50C41D7641A954D6ED92EDE9 /* USBCheckWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		58B4AF3ED179D1BE43630CA3 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 47AAC9BD09A5A6E27CA7561D /* USBCheckWidget */;
+			targetProxy = 14912A397FB9D6710066F034 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F2DE43CF91CD3EC66DF2905 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/USBCheckWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.bissinger.usbcheck.widget;
+				PRODUCT_NAME = USBCheckWidget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		6414B5A41611DCDAD4CC6B87 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = B12F089ADF2328A59EC70657E1C9AE4C9B5E2FA5;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = JHQMRMNX4Q;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		65CCD20BB2AF84244F7DAA76 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Widget/USBCheckWidget.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.bissinger.usbcheck.widget;
+				PRODUCT_NAME = USBCheckWidget;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		898099F9B77BDED53743A968 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/USBCheck.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.bissinger.usbcheck;
+				PRODUCT_NAME = USBCheck;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		BB6BA90592A4F7A7778C73DD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = B12F089ADF2328A59EC70657E1C9AE4C9B5E2FA5;
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = JHQMRMNX4Q;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FAE829B92694375CB5CC2718 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/USBCheck.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.bissinger.usbcheck;
+				PRODUCT_NAME = USBCheck;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		08B928A63ED49C6FAB30E8D9 /* Build configuration list for PBXProject "USBCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB6BA90592A4F7A7778C73DD /* Debug */,
+				6414B5A41611DCDAD4CC6B87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C4248CE37C57D12AA9400D01 /* Build configuration list for PBXNativeTarget "USBCheckWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				65CCD20BB2AF84244F7DAA76 /* Debug */,
+				0F2DE43CF91CD3EC66DF2905 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DCA007A6029E27079BF0EC81 /* Build configuration list for PBXNativeTarget "USBCheck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAE829B92694375CB5CC2718 /* Debug */,
+				898099F9B77BDED53743A968 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 627EC32CD9020DAF36D19BC2 /* Project object */;
+}
