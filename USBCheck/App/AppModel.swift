@@ -14,6 +14,7 @@ final class AppModel {
 
     var snapshot: Snapshot = .empty
     var events: [PlugEvent] = []
+    var power: PowerLive?
     var windowRequest = 0
     var launchAtLogin = SMAppService.mainApp.status == .enabled
     let bench = BenchModel()
@@ -22,6 +23,7 @@ final class AppModel {
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var pending: Task<Void, Never>?
     @ObservationIgnored private var lastWrite = Date.distantPast
+    @ObservationIgnored private var powerTimer: Timer?
     private let defaults = UserDefaults(suiteName: appGroupID) ?? .standard
 
     private init() {
@@ -134,6 +136,29 @@ final class AppModel {
         c.body = [p.headline, p.reasons.first].compactMap { $0 }.joined(separator: ". ")
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
+    }
+
+    // MARK: Strom live, nur solange das Fenster offen ist
+
+    func startPowerLive() {
+        refreshPower()
+        guard powerTimer == nil else { return }
+        let t = Timer(timeInterval: 2, repeats: true) { _ in
+            Task { @MainActor in AppModel.shared.refreshPower() }
+        }
+        t.tolerance = 0.5
+        RunLoop.main.add(t, forMode: .common)
+        powerTimer = t
+    }
+
+    func stopPowerLive() {
+        powerTimer?.invalidate()
+        powerTimer = nil
+    }
+
+    private func refreshPower() {
+        let new = Scanner.powerLive()
+        if new != power { power = new }
     }
 
     // MARK: Anmeldeobjekt

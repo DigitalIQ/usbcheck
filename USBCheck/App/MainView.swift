@@ -12,11 +12,10 @@ struct MainView: View {
                         PortCard(port: port)
                     }
                 }
-                HStack(alignment: .top, spacing: 16) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 16, alignment: .top)], spacing: 16) {
+                    PowerPanel()
                     BenchPanel()
-                        .frame(maxWidth: .infinity)
                     EventsPanel()
-                        .frame(maxWidth: .infinity)
                 }
                 Legend()
             }
@@ -40,9 +39,11 @@ struct MainView: View {
         .onAppear {
             NSApp.setActivationPolicy(.regular)
             NSApp.activate()
+            model.startPowerLive()
         }
         .onDisappear {
             NSApp.setActivationPolicy(.accessory)
+            model.stopPowerLive()
         }
     }
 }
@@ -110,6 +111,10 @@ struct PortCard: View {
                 SpeedScale(port: port)
             }
 
+            if let lanes = port.lanes {
+                LaneStrip(port: port, lanes: lanes)
+            }
+
             if !port.reasons.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(port.reasons, id: \.self) { r in
@@ -165,8 +170,14 @@ struct PortCard: View {
                         DetailRow("Typ", c.kind)
                         DetailRow("Daten", c.speedName.map { "\($0) (\(formatBps(c.speedBps)))" } ?? "unbekannt")
                         DetailRow("Strom", c.watts.map { "\(c.amps ?? 3) A, bis \($0) W\(c.epr ? " (EPR)" : "")" } ?? "unbekannt")
-                        DetailRow("Länge", c.length ?? "unbekannt")
-                        DetailRow("Hersteller-ID", c.vendorID.map { String(format: "0x%04X", $0) } ?? "?")
+                        DetailRow("Länge", [c.length, c.latency.map { "Laufzeit \($0)" }].compactMap { $0 }.joined(separator: " · ").ifEmpty("unbekannt"))
+                        if let v = c.maxVolts { DetailRow("Spannung", "bis \(v) V") }
+                        DetailRow("Hersteller", cableVendor(c))
+                        if let pid = c.productID { DetailRow("Produkt", String(format: "0x%04X", pid) + (c.bcdDevice.map { String(format: " · Rev. %X.%02X", $0 >> 8, $0 & 0xFF) } ?? ""), mono: true) }
+                        if let hw = c.hwVersion, let fw = c.fwVersion { DetailRow("Version", "Hardware \(hw) · Firmware \(fw)") }
+                        if let tb = c.thunderboltMode { DetailRow("Thunderbolt", tb ? "Modus wird unterstützt" : "nein") }
+                        if let x = c.certID { DetailRow("USB-IF-Test", "Zertifikat-Nr. \(x)") } else { DetailRow("USB-IF-Test", "keine Nummer") }
+                        if let pl = c.plug { DetailRow("Stecker", pl) }
                         DetailRow("E-Marker roh", c.rawVDOs.joined(separator: " "), mono: true)
                     } else {
                         Text("Kein E-Marker im Stecker. Das sind meist billige Kabel, USB-2-Kabel oder Kabel mit USB-A. Strom höchstens 3 A, also 60 W. Das Datentempo meldet das Kabel nicht.")
@@ -209,6 +220,16 @@ struct PortCard: View {
             }
         }
     }
+}
+
+private func cableVendor(_ c: CableInfo) -> String {
+    let id = c.vendorID.map { String(format: "0x%04X", $0) } ?? "?"
+    if let n = c.vendorName { return "\(n) (\(id))" }
+    return "ID \(id)"
+}
+
+extension String {
+    func ifEmpty(_ fallback: String) -> String { isEmpty ? fallback : self }
 }
 
 struct DetailSection<Content: View>: View {

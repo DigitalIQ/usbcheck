@@ -110,6 +110,19 @@ enum Scanner {
                                 portMaxBps: tb ? 40 * kGbps : (supported.contains("USB3") ? 10 * kGbps : 480 * kMbps),
                                 supportsThunderbolt: tb, cable: nil, devices: [], transports: [])
             collectTransports(s, into: &port)
+            if port.connected && !port.isMagSafe {
+                var lanes = LaneInfo(orientation: uint(p["PlugOrientation"]),
+                                     pins: (p["Pin Configuration"] as? [String: Any])?.compactMapValues { uint($0) } ?? [:],
+                                     active: p["TransportsActive"] as? [String] ?? [],
+                                     provisioned: p["TransportsProvisioned"] as? [String] ?? [],
+                                     powerIn: false,
+                                     plugEvents: uint(p["Plug Event Count"]),
+                                     overcurrent: uint(p["Overcurrent Count"]),
+                                     optical: p["OpticalCable"] as? Bool,
+                                     activeCable: p["ActiveCable"] as? Bool)
+                lanes.powerIn = powerInActive(s)
+                port.lanes = lanes
+            }
             if port.connected && port.cable == nil && !port.isMagSafe { port.cable = .unmarked }
             result.append(port)
         }
@@ -129,13 +142,30 @@ enum Scanner {
                 port.transports.append(TransportInfo(type: type, rate: rate, rateBps: parseRate(rate)))
             }
             if (p["AddressDescription"] as? String) == "SOP'" || cls.hasSuffix("SOPp") {
-                if let md = p["Metadata"] as? [String: Any] { port.cable = decodeCable(md) }
+                if let md = p["Metadata"] as? [String: Any] {
+                    port.cable = decodeCable(md)
+                    port.cable?.pdRevision = uint(p["Specification Revision"])
+                }
             }
             collectTransports(c, into: &port)
         }
     }
 
+    static func powerInActive(_ entry: io_registry_entry_t) -> Bool {
+        var on = false
+        for c in children(entry) {
+            defer { IOObjectRelease(c) }
+            if className(c) == "IOPortFeaturePowerIn", props(c)["Active"] as? Bool == true { on = true }
+        }
+        return on
+    }
+
     // MARK: Kabel (E-Marker, USB-PD Cable VDO)
+
+    /// Nur Hersteller-IDs, die sicher bekannt sind. Sonst zeigt die App die Nummer.
+    static let cableVendors: [Int: String] = [
+        0x05AC: "Apple", 0x8087: "Intel", 0x050D: "Belkin", 0x291A: "Anker",
+    ]
 
     static func decodeCable(_ md: [String: Any]) -> CableInfo {
         let vdos = (md["VDOs"] as? [Data]) ?? []
@@ -162,6 +192,18 @@ enum Scanner {
         info.watts = amps * (info.epr ? 48 : 20)
         let lat = Int((cab >> 13) & 0xF)
         info.length = lat >= 1 && lat <= 7 ? "ca. \(lat) m" : (lat == 8 ? "über 7 m" : nil)
+        info.latency = lat >= 1 && lat <= 7 ? "unter \(lat * 10) ns" : (lat == 8 ? "über 70 ns" : nil)
+        info.hwVersion = Int(cab >> 28)
+        info.fwVersion = Int((cab >> 24) & 0xF)
+        info.maxVolts = [20, 30, 40, 50][Int((cab >> 9) & 0x3)]
+        info.vconnRequired = ((cab >> 11) & 0x3) == 1
+        info.plug = ((cab >> 18) & 0x3) == 3 ? "fest verbaut" : "USB-C"
+        info.certID = words[1] == 0 ? nil : Int(words[1])
+        info.thunderboltMode = ((words[0] >> 26) & 1) == 1
+        info.bcdDevice = uint(md["bcdDevice"]) ?? Int(words[2] & 0xFFFF)
+        if let v = info.vendorID { info.vendorName = cableVendors[v] }
+        // Bei EPR-Kabeln gilt die Spannungsangabe, nicht pauschal 48 V.
+        if info.epr { info.watts = amps * min(48, info.maxVolts ?? 48) }
         return info
     }
 
@@ -228,6 +270,40 @@ enum Scanner {
         if d.bcdUSB > 0 && d.bcdUSB < 0x0210 { return (480 * kMbps, "USB-2.0-Gerät") }
         if let l = d.linkBps, l >= 10 * kGbps { return (l, "läuft bereits so schnell") }
         return (nil, nil)
+    }
+
+    // MARK: Strom live
+
+    static func powerLive() -> PowerLive? {
+        let s = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
+        guard s != 0 else { return nil }
+        defer { IOObjectRelease(s) }
+        let p = props(s)
+        let ad = p["AdapterDetails"] as? [String: Any] ?? [:]
+        let tel = p["PowerTelemetryData"] as? [String: Any] ?? [:]
+        let menu = (ad["UsbHvcMenu"] as? [[String: Any]] ?? []).compactMap { e -> PowerProfile? in
+            guard let v = uint(e["MaxVoltage"]), let a = uint(e["MaxCurrent"]) else { return nil }
+            return PowerProfile(millivolts: v, milliamps: a)
+        }
+        let external = p["ExternalConnected"] as? Bool ?? false
+        // Amperage kommt als vorzeichenlose 64-Bit-Zahl, negativ heißt Entladen.
+        var batt: Int?
+        if let mv = uint(p["Voltage"]), let raw = (p["Amperage"] as? NSNumber)?.int64Value {
+            batt = Int(Int64(mv) * raw / 1000)
+        }
+        return PowerLive(external: external,
+                         adapterName: ad["Name"] as? String ?? ad["Description"] as? String,
+                         adapterWatts: uint(ad["Watts"]),
+                         profiles: menu,
+                         activeProfile: uint(ad["UsbHvcHvcIndex"]),
+                         inMillivolts: external ? uint(tel["SystemVoltageIn"]) : nil,
+                         inMilliamps: external ? uint(tel["SystemCurrentIn"]) : nil,
+                         inMilliwatts: external ? uint(tel["SystemPowerIn"]) : nil,
+                         systemMilliwatts: uint(tel["SystemLoad"]),
+                         batteryPercent: uint(p["CurrentCapacity"]),
+                         batteryMilliwatts: batt,
+                         charging: p["IsCharging"] as? Bool ?? false,
+                         fullyCharged: p["FullyCharged"] as? Bool ?? false)
     }
 
     // MARK: Ladegerät

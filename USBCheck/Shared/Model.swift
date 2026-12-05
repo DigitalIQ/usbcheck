@@ -45,6 +45,18 @@ struct CableInfo: Codable, Equatable {
     var epr: Bool
     var length: String?
     var rawVDOs: [String]
+    // Zusatzdaten aus dem E-Marker. Optional, damit alte Snapshots lesbar bleiben.
+    var vendorName: String?
+    var maxVolts: Int?
+    var hwVersion: Int?
+    var fwVersion: Int?
+    var bcdDevice: Int?
+    var certID: Int?
+    var pdRevision: Int?
+    var plug: String?
+    var vconnRequired: Bool?
+    var thunderboltMode: Bool?
+    var latency: String?
 
     static let unmarked = CableInfo(hasEmarker: false, kind: "Ohne E-Marker", vendorID: nil, productID: nil,
                                     speedName: nil, speedBps: nil, amps: 3, watts: 60, epr: false,
@@ -87,6 +99,22 @@ struct TransportInfo: Codable, Equatable {
     var rateBps: Int64?
 }
 
+/// Welche Leitungen im USB-C-Stecker gerade arbeiten.
+struct LaneInfo: Codable, Equatable {
+    var orientation: Int?          // 1 normal, 2 gedreht
+    var pins: [String: Int]        // tx1, rx1, tx2, rx2, sbu1, sbu2: 0 heißt frei
+    var active: [String]           // TransportsActive: CC, USB2, USB3, CIO, DisplayPort
+    var provisioned: [String]
+    var powerIn: Bool
+    var plugEvents: Int?
+    var overcurrent: Int?
+    var optical: Bool?
+    var activeCable: Bool?
+
+    func pin(_ name: String) -> Bool { (pins[name] ?? 0) != 0 }
+    func uses(_ transport: String) -> Bool { active.contains(transport) }
+}
+
 struct PortInfo: Codable, Equatable, Identifiable {
     var id: String
     var number: Int
@@ -97,6 +125,7 @@ struct PortInfo: Codable, Equatable, Identifiable {
     var cable: CableInfo?
     var devices: [DeviceInfo]
     var transports: [TransportInfo]
+    var lanes: LaneInfo?
 
     // Bewertung
     var rating: Rating = .idle
@@ -135,6 +164,30 @@ struct Snapshot: Codable, Equatable {
         a.date = .distantPast; b.date = .distantPast
         return a == b
     }
+}
+
+/// Ein Spannungsangebot des Netzteils (USB-PD-Profil).
+struct PowerProfile: Codable, Equatable, Hashable {
+    var millivolts: Int
+    var milliamps: Int
+    var watts: Double { Double(millivolts) * Double(milliamps) / 1_000_000 }
+}
+
+/// Strom, der gerade wirklich in den Mac fließt. Wird nur bei offenem Fenster gelesen.
+struct PowerLive: Equatable {
+    var external: Bool
+    var adapterName: String?
+    var adapterWatts: Int?
+    var profiles: [PowerProfile]
+    var activeProfile: Int?
+    var inMillivolts: Int?
+    var inMilliamps: Int?
+    var inMilliwatts: Int?
+    var systemMilliwatts: Int?
+    var batteryPercent: Int?
+    var batteryMilliwatts: Int?    // positiv lädt, negativ entlädt
+    var charging: Bool
+    var fullyCharged: Bool
 }
 
 struct PlugEvent: Codable, Identifiable, Equatable {
