@@ -5,8 +5,8 @@ struct Entry: TimelineEntry {
     let date: Date
     let snapshot: Snapshot?
 
-    /// Älter als 15 Minuten heißt: die App läuft nicht.
-    var stale: Bool { (snapshot?.date ?? .distantPast) < date.addingTimeInterval(-15 * 60) }
+    /// Kein Lebenszeichen seit 10 Minuten heißt: die App läuft nicht.
+    var stale: Bool { (snapshot?.date ?? .distantPast) < date.addingTimeInterval(-10 * 60) }
 }
 
 struct Provider: TimelineProvider {
@@ -18,7 +18,7 @@ struct Provider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
         let entry = Entry(date: .now, snapshot: SnapshotStore.read())
-        completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60))))
+        completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(5 * 60))))
     }
 }
 
@@ -37,7 +37,7 @@ struct WidgetView: View {
                 VStack(spacing: 6) {
                     Image(systemName: "cable.connector").font(.title2).foregroundStyle(.secondary)
                     Text("USBCheck öffnen").font(.caption.weight(.semibold))
-                    Text("Die App liefert die Daten.").font(.caption2).foregroundStyle(.secondary)
+                    Text("USBCheck läuft gerade nicht.").font(.caption2).foregroundStyle(.secondary)
                 }
             }
         }

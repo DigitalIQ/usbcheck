@@ -20,6 +20,7 @@ final class AppModel {
     private var watcher: HardwareWatcher?
     private var timer: Timer?
     private var pending: Task<Void, Never>?
+    private var lastWrite = Date.distantPast
     private let defaults = UserDefaults(suiteName: appGroupID) ?? .standard
 
     private init() {
@@ -70,8 +71,12 @@ final class AppModel {
         if !initial { diff(old: old, new: new) }
         let changed = !new.sameContent(as: old)
         snapshot = new
-        if changed || initial {
+        // Bei Änderung sofort, sonst jede Minute als Lebenszeichen fürs Widget.
+        if changed || initial || Date().timeIntervalSince(lastWrite) > 60 {
             SnapshotStore.write(new)
+            lastWrite = Date()
+        }
+        if changed || initial {
             WidgetCenter.shared.reloadAllTimelines()
         }
         bench.reloadVolumes()

@@ -69,9 +69,6 @@ struct Hero: View {
                     if let w = snapshot.chargerWatts {
                         Label("Netzteil \(w) W\(snapshot.chargerOnMagSafe ? " an MagSafe" : "")", systemImage: "bolt.fill")
                     }
-                    TimelineView(.periodic(from: .now, by: 1)) { _ in
-                        Text("geprüft \(snapshot.date.formatted(.relative(presentation: .named).locale(Locale(identifier: "de_DE"))))")
-                    }
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
