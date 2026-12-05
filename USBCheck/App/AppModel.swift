@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import IOKit
+import IOKit.ps
 import Observation
 import ServiceManagement
 import UserNotifications
@@ -17,10 +18,10 @@ final class AppModel {
     var launchAtLogin = SMAppService.mainApp.status == .enabled
     let bench = BenchModel()
 
-    private var watcher: HardwareWatcher?
-    private var timer: Timer?
-    private var pending: Task<Void, Never>?
-    private var lastWrite = Date.distantPast
+    @ObservationIgnored private var watcher: HardwareWatcher?
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var pending: Task<Void, Never>?
+    @ObservationIgnored private var lastWrite = Date.distantPast
     private let defaults = UserDefaults(suiteName: appGroupID) ?? .standard
 
     private init() {
@@ -31,22 +32,34 @@ final class AppModel {
         watcher = HardwareWatcher { [weak self] in
             Task { @MainActor in self?.scheduleRefresh() }
         }
-        timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
+        // Sicherheitsnetz für Änderungen ohne IOKit-Meldung, etwa ein Kabel ohne E-Marker.
+        let t = Timer(timeInterval: 10, repeats: true) { _ in
             Task { @MainActor in AppModel.shared.refresh() }
         }
+        t.tolerance = 3
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
+        let ws = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification, NSWorkspace.didRenameVolumeNotification] {
+            ws.addObserver(forName: name, object: nil, queue: .main) { _ in
+                Task { @MainActor in AppModel.shared.bench.reloadVolumes() }
+            }
+        }
+        ws.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in
+            Task { @MainActor in AppModel.shared.scheduleRefresh() }
+        }
+        bench.reloadVolumes()
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
     // MARK: Geräte-Maxima, die Manuel selbst setzt
 
-    var overrides: [String: Int64] {
+    @ObservationIgnored private lazy var overrides: [String: Int64] =
         (defaults.dictionary(forKey: "deviceMax") as? [String: NSNumber])?.mapValues(\.int64Value) ?? [:]
-    }
 
     func setOverride(_ key: String, bps: Int64?) {
-        var o = (defaults.dictionary(forKey: "deviceMax") as? [String: NSNumber]) ?? [:]
-        o[key] = bps.map { NSNumber(value: $0) }
-        defaults.set(o, forKey: "deviceMax")
+        overrides[key] = bps
+        defaults.set(overrides.mapValues { NSNumber(value: $0) }, forKey: "deviceMax")
         refresh()
     }
 
@@ -70,7 +83,8 @@ final class AppModel {
         let old = snapshot
         if !initial { diff(old: old, new: new) }
         let changed = !new.sameContent(as: old)
-        snapshot = new
+        // Nur bei echter Änderung zuweisen, sonst zeichnet SwiftUI alles neu.
+        if changed || initial { snapshot = new }
         // Bei Änderung sofort, sonst jede Minute als Lebenszeichen fürs Widget.
         if changed || initial || Date().timeIntervalSince(lastWrite) > 60 {
             SnapshotStore.write(new)
@@ -79,7 +93,6 @@ final class AppModel {
         if changed || initial {
             WidgetCenter.shared.reloadAllTimelines()
         }
-        bench.reloadVolumes()
     }
 
     private func diff(old: Snapshot, new: Snapshot) {
@@ -145,6 +158,13 @@ final class HardwareWatcher {
         self.onChange = onChange
         port = IONotificationPortCreate(kIOMainPortDefault)
         IONotificationPortSetDispatchQueue(port, .main)
+        // Netzteil an oder ab
+        if let src = IOPSNotificationCreateRunLoopSource({ ctx in
+            guard let ctx else { return }
+            Unmanaged<HardwareWatcher>.fromOpaque(ctx).takeUnretainedValue().onChange()
+        }, Unmanaged.passUnretained(self).toOpaque())?.takeRetainedValue() {
+            CFRunLoopAddSource(CFRunLoopGetMain(), src, .defaultMode)
+        }
         let classes = ["IOUSBHostDevice", "IOPortTransportStateUSB2", "IOPortTransportStateUSB3",
                        "IOPortTransportStateCIO", "IOPortTransportStateDisplayPort",
                        "IOPortTransportComponentCCUSBPDSOPp", "IOPortTransportComponentCCUSBPDSOP"]

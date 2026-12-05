@@ -82,10 +82,18 @@ enum Scanner {
 
     // MARK: Ports
 
+    /// Klassennamen der Port-Knoten. Einmal teuer suchen, danach direkt abfragen.
+    nonisolated(unsafe) static var portClasses: [String]?
+
     static func portServices() -> [io_object_t] {
-        let found = services(["IOProviderClass": "IOService", "IOPropertyExistsMatch": "PortTypeDescription"])
-        if !found.isEmpty { return found }
-        return (8...14).flatMap { services(["IOProviderClass": "AppleHPMInterfaceType\($0)"]) }
+        if let classes = portClasses {
+            return classes.flatMap { services(["IOProviderClass": $0]) }
+        }
+        var found = services(["IOProviderClass": "IOService", "IOPropertyExistsMatch": "PortTypeDescription"])
+        if found.isEmpty { found = (8...14).flatMap { services(["IOProviderClass": "AppleHPMInterfaceType\($0)"]) } }
+        let names = Array(Set(found.map(className))).sorted()
+        if !names.isEmpty { portClasses = names }
+        return found
     }
 
     static func readPorts() -> [PortInfo] {
